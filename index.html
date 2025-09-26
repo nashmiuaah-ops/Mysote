@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeLaps – Black & White Watch Store</title>
+
+<!-- Tailwind + Fuse.js CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.min.js"></script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  .product-card:hover {
+    transform: translateY(-4px);
+    transition: all 0.25s ease;
+    box-shadow: 0 0 18px rgba(255,255,255,0.15);
+  }
+</style>
+</head>
+<body class="bg-black text-white antialiased">
+
+<!-- ===== HEADER ===== -->
+<header class="fixed top-0 left-0 w-full bg-black/90 backdrop-blur-md z-50 border-b border-white/20">
+  <div class="max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
+    <h1 class="text-xl font-bold tracking-wide select-none cursor-pointer" onclick="showGrid()">
+      Time<span class="text-white">Laps</span>
+    </h1>
+    <input id="search" type="text" placeholder="Search watches..."
+           class="bg-black text-white placeholder-gray-300 border border-white/40 rounded-md px-2 py-1 w-52 text-sm
+                  focus:outline-none focus:ring-2 focus:ring-white">
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section id="hero" class="pt-24 pb-10 text-center px-4">
+  <h2 class="text-2xl sm:text-3xl font-semibold mb-2">
+    Watches That Define <span class="underline decoration-white">Time</span>
+  </h2>
+  <p class="max-w-2xl mx-auto text-base text-gray-300">
+    From everyday classics to luxury icons, explore the collection in bold black & white style.
+  </p>
+</section>
+
+<!-- ===== PRODUCT GRID ===== -->
+<main id="grid-section" class="max-w-6xl mx-auto px-4 pb-16">
+  <div id="product-grid"
+       class="grid grid-cols-1 sm:grid-cols-2 gap-6"
+       aria-live="polite">
+  </div>
+</main>
+
+<!-- ===== PRODUCT DETAIL VIEW ===== -->
+<section id="detail-section" class="max-w-4xl mx-auto px-4 pb-16 hidden">
+  <button onclick="showGrid()"
+          class="mb-4 text-sm text-gray-300 hover:text-white underline">← Back to products</button>
+  <div class="border border-white/30 rounded-lg p-4 flex flex-col sm:flex-row gap-6">
+    <img id="detail-img" src="" alt="" class="w-full sm:w-1/2 object-cover rounded-md">
+    <div class="flex flex-col justify-between">
+      <div>
+        <h2 id="detail-name" class="text-xl font-semibold mb-2"></h2>
+        <p id="detail-price" class="text-lg text-gray-300 font-bold mb-4"></p>
+        <p id="detail-desc" class="text-sm text-gray-400 mb-6">
+          This is a beautifully crafted timepiece. Replace this text with real product details later.
+        </p>
+      </div>
+      <div class="flex gap-4">
+        <button id="share-btn"
+                class="bg-white text-black px-4 py-2 rounded-md text-sm font-semibold hover:bg-gray-200">
+          Share
+        </button>
+        <button id="add-cart-btn"
+                class="border border-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-white hover:text-black">
+          Add to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="bg-black border-t border-white/20 mt-8">
+  <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center text-gray-400 text-xs">
+    <p>&copy; <span id="year"></span> TimeLaps. All rights reserved.</p>
+    <p>Crafted in black & white style.</p>
+  </div>
+</footer>
+
+<!-- ===== SCRIPT ===== -->
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const products = [
+  { id:0, name:"Classic Quartz", price:1000, img:"https://via.placeholder.com/600?text=Classic+Quartz" },
+  { id:1, name:"Elegant Silver", price:1500, img:"https://via.placeholder.com/600?text=Elegant+Silver" },
+  { id:2, name:"Sport Chrono", price:2500, img:"https://via.placeholder.com/600?text=Sport+Chrono" },
+  { id:3, name:"Urban Digital", price:1800, img:"https://via.placeholder.com/600?text=Urban+Digital" },
+  { id:4, name:"Heritage Leather", price:3200, img:"https://via.placeholder.com/600?text=Heritage+Leather" },
+  { id:5, name:"Minimal White", price:2100, img:"https://via.placeholder.com/600?text=Minimal+White" },
+  { id:6, name:"Titanium Pro", price:6500, img:"https://via.placeholder.com/600?text=Titanium+Pro" },
+  { id:7, name:"Deep Sea Diver", price:8800, img:"https://via.placeholder.com/600?text=Deep+Sea+Diver" },
+  { id:8, name:"AeroPilot", price:10500, img:"https://via.placeholder.com/600?text=AeroPilot" },
+  { id:9, name:"Rose Gold Luxe", price:15000, img:"https://via.placeholder.com/600?text=Rose+Gold+Luxe" },
+  { id:10, name:"Vintage 1950", price:20000, img:"https://via.placeholder.com/600?text=Vintage+1950" },
+  { id:11, name:"Grand Complication", price:150000, img:"https://via.placeholder.com/600?text=Grand+Complication" },
+  { id:12, name:"Diamond Crown", price:300000, img:"https://via.placeholder.com/600?text=Diamond+Crown" },
+  { id:13, name:"Royal Heritage", price:500000, img:"https://via.placeholder.com/600?text=Royal+Heritage" },
+  { id:14, name:"Celestial Tourbillon", price:800000, img:"https://via.placeholder.com/600?text=Celestial+Tourbillon" },
+  { id:15, name:"Galactic Masterpiece", price:1200000, img:"https://via.placeholder.com/600?text=Galactic+Masterpiece" },
+  { id:16, name:"Infinite Horizon", price:2200000, img:"https://via.placeholder.com/600?text=Infinite+Horizon" },
+  { id:17, name:"Opulent Eternity", price:5000000, img:"https://via.placeholder.com/600?text=Opulent+Eternity" },
+  { id:18, name:"Mythic Legacy", price:12000000, img:"https://via.placeholder.com/600?text=Mythic+Legacy" },
+  { id:19, name:"House-Price Horologe", price:20000000, img:"https://via.placeholder.com/600?text=House-Price+Horologe" },
+];
+
+const grid = document.getElementById("product-grid");
+const detailSection = document.getElementById("detail-section");
+const gridSection = document.getElementById("grid-section");
+const hero = document.getElementById("hero");
+
+let currentProductId = null;
+
+function renderProducts(list) {
+  grid.innerHTML = list.map(p => `
+    <div onclick="showDetail(${p.id})"
+         class="product-card border border-white rounded-lg p-3 flex flex-col items-center text-center cursor-pointer">
+      <img src="${p.img}" alt="${p.name}" class="w-full h-56 object-cover rounded-md mb-2">
+      <h2 class="text-base font-semibold text-white">${p.name}</h2>
+      <p class="text-sm text-gray-300 font-bold">Rs ${p.price.toLocaleString()}</p>
+    </div>
+  `).join('');
+}
+renderProducts(products);
+
+// Search
+const fuse = new Fuse(products, { keys: ['name'], threshold: 0.4 });
+document.getElementById("search").addEventListener("input", e => {
+  const q = e.target.value.trim();
+  renderProducts(q ? fuse.search(q).map(r => r.item) : products);
+});
+
+// Detail view
+function showDetail(id) {
+  const p = products.find(prod => prod.id === id);
+  if (!p) return;
+  currentProductId = id;
+  document.getElementById("detail-img").src = p.img;
+  document.getElementById("detail-name").textContent = p.name;
+  document.getElementById("detail-price").textContent = "Rs " + p.price.toLocaleString();
+  detailSection.classList.remove("hidden");
+  gridSection.classList.add("hidden");
+  hero.classList.add("hidden");
+  history.replaceState(null, '', `${window.location.pathname}?id=${id}`);
+}
+
+function showGrid() {
+  detailSection.classList.add("hidden");
+  gridSection.classList.remove("hidden");
+  hero.classList.remove("hidden");
+  currentProductId = null;
+  history.replaceState(null, '', window.location.pathname);
+}
+
+// Share link
+document.getElementById("share-btn").addEventListener("click", async () => {
+  const id = currentProductId ?? new URLSearchParams(window.location.search).get('id');
+  if (id === null || id === undefined || id === "") return;
+  const name = document.getElementById("detail-name").textContent;
+  const shareUrl = `${window.location.origin}${window.location.pathname}?id=${id}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: name, text: `Check out this watch: ${name}`, url: shareUrl });
+    } catch(err) { console.log(err); }
+  } else {
+    navigator.clipboard.writeText(shareUrl);
+    alert("Product link copied to clipboard!");
+  }
+});
+
+// Add to Cart placeholder
+document.getElementById("add-cart-btn").addEventListener("click", () => {
+  alert("Added to cart (placeholder—connect to your cart system later).");
+});
+
+// Auto-open product if URL has ?id=
+window.addEventListener('DOMContentLoaded', () => {
+  const id = parseInt(new URLSearchParams(window.location.search).get('id'));
+  if (!isNaN(id)) showDetail(id);
+});
+</script>
+</body>
+</html>
